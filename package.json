@@ -1,0 +1,26 @@
+{
+  "name": "rocketdash-gov-verify",
+  "version": "0.2.0",
+  "description": "Self-contained, publicly verifiable tally engine for RocketDash governance — vendored snapshot.js scoring classes + override algorithm + EIP-712 verification, provable against 64 historical Rocket Pool Snapshot proposals.",
+  "private": false,
+  "license": "MIT",
+  "type": "commonjs",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "bin": {
+    "gov-verify": "dist/src/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test \"dist/test/**/*.test.js\"",
+    "verify": "npm run build --silent && node dist/src/cli.js",
+    "export-fixtures": "python3 ../../capture/scripts/debug/export_gov_tally_fixtures.py"
+  },
+  "dependencies": {
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3"
+  }
+}

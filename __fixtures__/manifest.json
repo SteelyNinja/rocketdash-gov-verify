@@ -1,0 +1,398 @@
+{
+  "space": "rocketpool-dao.eth",
+  "total_proposals": 64,
+  "total_votes": 10690,
+  "type_counts": {
+    "single-choice": 4,
+    "basic": 49,
+    "weighted": 9,
+    "approval": 1,
+    "ranked-choice": 1
+  },
+  "proposals": [
+    {
+      "file": "single-choice__0xe6ec11ff37.json",
+      "proposal_id": "0xe6ec11ff377be722f178fe0ca4460903c00b9aab53fc8abef99a0a3f43134c74",
+      "type": "single-choice",
+      "votes_count": 8
+    },
+    {
+      "file": "single-choice__0x1b63745e9d.json",
+      "proposal_id": "0x1b63745e9d37e8de47b8e00db57a20c08456e159b0264772cf183c4f32fe5d5b",
+      "type": "single-choice",
+      "votes_count": 40
+    },
+    {
+      "file": "basic__0x33371906e2.json",
+      "proposal_id": "0x33371906e23940bf3272e3297965374eeb6d124ea524ff7351f468b009bca423",
+      "type": "basic",
+      "votes_count": 138
+    },
+    {
+      "file": "basic__0x22a49c5384.json",
+      "proposal_id": "0x22a49c5384815358512fc8092da06f8f7e129fec6613a38f916ee8b17703014c",
+      "type": "basic",
+      "votes_count": 136
+    },
+    {
+      "file": "basic__0x32d5f196ab.json",
+      "proposal_id": "0x32d5f196aba2dc68c31bfedc38db297dbd89fd9fff9e368e85b80b632f55eb8c",
+      "type": "basic",
+      "votes_count": 127
+    },
+    {
+      "file": "basic__0xbc81c06f58.json",
+      "proposal_id": "0xbc81c06f58cfd393f5696488fdc464831c2435864a59f856157f12cb181d96c1",
+      "type": "basic",
+      "votes_count": 138
+    },
+    {
+      "file": "basic__0x5117a6c5d3.json",
+      "proposal_id": "0x5117a6c5d33957821008338e7e628e5cf00c46602530c1545864eabf9fe1ec20",
+      "type": "basic",
+      "votes_count": 137
+    },
+    {
+      "file": "basic__0xebd6efc763.json",
+      "proposal_id": "0xebd6efc76359c36e0a85912c51100ef0a1e62be60ea6046132907d887f521352",
+      "type": "basic",
+      "votes_count": 124
+    },
+    {
+      "file": "basic__0x7cc60bb1bb.json",
+      "proposal_id": "0x7cc60bb1bbc5f0fc061e65e1f5fc4ca23adbe9b353c6edece2ec6860b4101860",
+      "type": "basic",
+      "votes_count": 125
+    },
+    {
+      "file": "weighted__0x8f166cb2c0.json",
+      "proposal_id": "0x8f166cb2c0adbb2066cdebf97a32e69dd3443efb61c154465a03aa37a2d76f60",
+      "type": "weighted",
+      "votes_count": 151
+    },
+    {
+      "file": "weighted__0x908efd03f7.json",
+      "proposal_id": "0x908efd03f7855e927ed8f1875037f25a6910ffdd2cb5a986928f587e1f4f2681",
+      "type": "weighted",
+      "votes_count": 135
+    },
+    {
+      "file": "approval__0x7426469ae1.json",
+      "proposal_id": "0x7426469ae1f7c6de482ab4c2929c3e29054991601c95f24f4f4056d424f9f671",
+      "type": "approval",
+      "votes_count": 266
+    },
+    {
+      "file": "basic__0x9e093dea49.json",
+      "proposal_id": "0x9e093dea49dee9d1b3e43dbb6e0d8735149c5fde6ef703620970129b81d0f7f8",
+      "type": "basic",
+      "votes_count": 232
+    },
+    {
+      "file": "basic__0x75ca9e3555.json",
+      "proposal_id": "0x75ca9e35555150c713e332d585b9fdf7185c9cf4222ad705459b30cf6d6bb7fb",
+      "type": "basic",
+      "votes_count": 202
+    },
+    {
+      "file": "basic__0xb1b8db4282.json",
+      "proposal_id": "0xb1b8db4282578624209d7c2b766c879833d3ba321dfec639487e2a8c69fc1eb3",
+      "type": "basic",
+      "votes_count": 219
+    },
+    {
+      "file": "weighted__0x3431987750.json",
+      "proposal_id": "0x3431987750224c52ee4b1fd0510263ff05dbaee5b7258c078865042bffa03d8d",
+      "type": "weighted",
+      "votes_count": 158
+    },
+    {
+      "file": "basic__0xe68b5986b1.json",
+      "proposal_id": "0xe68b5986b1861102485752846379e0c0fcface6d44bb19046b063d79617b1ec0",
+      "type": "basic",
+      "votes_count": 160
+    },
+    {
+      "file": "weighted__0x19504a2bc3.json",
+      "proposal_id": "0x19504a2bc3ac5b2b4fe9f54ef08ca23656fb4f6e678d17adb68c82d3bdf369af",
+      "type": "weighted",
+      "votes_count": 189
+    },
+    {
+      "file": "basic__0x97bfb33928.json",
+      "proposal_id": "0x97bfb339281d0bf2f88d6a929ed0f7df1d575de002f15f5c00db2bfab852549d",
+      "type": "basic",
+      "votes_count": 215
+    },
+    {
+      "file": "basic__0x78fb23da34.json",
+      "proposal_id": "0x78fb23da34837170bb182f21fb57e4a023f7c52c1379751e824a348467f96a65",
+      "type": "basic",
+      "votes_count": 214
+    },
+    {
+      "file": "basic__0xb9f389a5de.json",
+      "proposal_id": "0xb9f389a5de8ae7d4356ef508fd5af7277fae88d66616fed5ef71aa9cc0f93fff",
+      "type": "basic",
+      "votes_count": 280
+    },
+    {
+      "file": "basic__0x07b38bcbd9.json",
+      "proposal_id": "0x07b38bcbd949923ba7d72f5832bca22e0a9354bce303602c802edf1046eb68fe",
+      "type": "basic",
+      "votes_count": 268
+    },
+    {
+      "file": "basic__0x510383ca82.json",
+      "proposal_id": "0x510383ca82a0096fa670a260692cf7a4097e199ce4f731dc4efd97a21f19f988",
+      "type": "basic",
+      "votes_count": 286
+    },
+    {
+      "file": "basic__0x1c976f159a.json",
+      "proposal_id": "0x1c976f159a298e4b16c820654f9ec9b4fa9d972fe16daa9fd2c44767aa0a7705",
+      "type": "basic",
+      "votes_count": 205
+    },
+    {
+      "file": "basic__0xc1ece070fe.json",
+      "proposal_id": "0xc1ece070feeb44115dbfd79827e10e35d86c93043e807369e54ec2d62a4fcace",
+      "type": "basic",
+      "votes_count": 164
+    },
+    {
+      "file": "basic__0x1f51dfd82b.json",
+      "proposal_id": "0x1f51dfd82b0e60d7a3b974c819f613ef035d35994293821b9b30db62872b1cc2",
+      "type": "basic",
+      "votes_count": 151
+    },
+    {
+      "file": "single-choice__0xf8f7e3d859.json",
+      "proposal_id": "0xf8f7e3d8595a155534d03cc5f78310c69c21009a3cbc60ac43a7fa171acf7fae",
+      "type": "single-choice",
+      "votes_count": 213
+    },
+    {
+      "file": "single-choice__0x8534b7c806.json",
+      "proposal_id": "0x8534b7c806e558684909b5a8fba0730bea4626787dad574c0772117681ae011a",
+      "type": "single-choice",
+      "votes_count": 294
+    },
+    {
+      "file": "weighted__0xd0092d8d30.json",
+      "proposal_id": "0xd0092d8d30e61ea3cdafdaeecbc81db8e84edbc045cf922365868de40f05ba13",
+      "type": "weighted",
+      "votes_count": 236
+    },
+    {
+      "file": "basic__0xc308b1a5b3.json",
+      "proposal_id": "0xc308b1a5b311105027f2f5007a93d4d077ae6d166dd3a3d0ee5bbc5af7660761",
+      "type": "basic",
+      "votes_count": 350
+    },
+    {
+      "file": "basic__0xc9dee9ae6b.json",
+      "proposal_id": "0xc9dee9ae6bd16629aceb53990b609548cc6225ca4b2f40867ff989311c34f1c7",
+      "type": "basic",
+      "votes_count": 325
+    },
+    {
+      "file": "basic__0x1852d7ed18.json",
+      "proposal_id": "0x1852d7ed18998036a9b7251a5d9aaaf0be5e9c9023bf5884d3623f83d9f13d3b",
+      "type": "basic",
+      "votes_count": 314
+    },
+    {
+      "file": "basic__0x6f36fa8ee8.json",
+      "proposal_id": "0x6f36fa8ee8c077cc8a6bd813fdb261ccf5d84f8fac253a33b6ddebeea73afd40",
+      "type": "basic",
+      "votes_count": 249
+    },
+    {
+      "file": "basic__0xae1f102e79.json",
+      "proposal_id": "0xae1f102e7953322f31e07ee7512dd1fa4f0e1f1f9cf20643689c35274ec41516",
+      "type": "basic",
+      "votes_count": 252
+    },
+    {
+      "file": "basic__0x1e3bd4ccfa.json",
+      "proposal_id": "0x1e3bd4ccfa96b5cf8da1ffec3ec7b257a51eb14fd1ef051dc0bfa26df3cd6190",
+      "type": "basic",
+      "votes_count": 249
+    },
+    {
+      "file": "basic__0x09a416966b.json",
+      "proposal_id": "0x09a416966b94c739a46a6c886399acb61fe3378429a80193e75dd219fe2d6c2c",
+      "type": "basic",
+      "votes_count": 252
+    },
+    {
+      "file": "basic__0xcf65db682d.json",
+      "proposal_id": "0xcf65db682d2392ba723af437168b0fb528567f1765678d2ef88b92a0edc04b12",
+      "type": "basic",
+      "votes_count": 207
+    },
+    {
+      "file": "basic__0xf740f3ccae.json",
+      "proposal_id": "0xf740f3ccae647ee153cd243c6a6a5f83623ad77e9ac459f6602e3170ec75a438",
+      "type": "basic",
+      "votes_count": 281
+    },
+    {
+      "file": "basic__0x4235c80d6b.json",
+      "proposal_id": "0x4235c80d6bb874659142b82dfff54b62a117dfe2e97a5328be9b674e7a3c1bee",
+      "type": "basic",
+      "votes_count": 288
+    },
+    {
+      "file": "basic__0xe53f98bba8.json",
+      "proposal_id": "0xe53f98bba8797bfa6ddaf4fd20809c53fabca4aaa9b00d09557e6f270634b820",
+      "type": "basic",
+      "votes_count": 225
+    },
+    {
+      "file": "basic__0xde403d91a1.json",
+      "proposal_id": "0xde403d91a1d45e958b4ad3c98c45bd07b219a5d498e81a4ade91431a0a979da9",
+      "type": "basic",
+      "votes_count": 173
+    },
+    {
+      "file": "basic__0xe89ab0a846.json",
+      "proposal_id": "0xe89ab0a846846884b088ba4ec5e37fb4ecb1a3a5b9639c53ee480055570c53d2",
+      "type": "basic",
+      "votes_count": 174
+    },
+    {
+      "file": "basic__0xf9196fa7e0.json",
+      "proposal_id": "0xf9196fa7e0e82418bbfa69cbd06f0bad796218eac4538b9153cbc78fe924994f",
+      "type": "basic",
+      "votes_count": 152
+    },
+    {
+      "file": "weighted__0x129eaa1779.json",
+      "proposal_id": "0x129eaa1779916b96fa1a34c7f9e24f87abad820c8fbe8ea2663f170891295e2e",
+      "type": "weighted",
+      "votes_count": 154
+    },
+    {
+      "file": "basic__0xb0e1c82fdf.json",
+      "proposal_id": "0xb0e1c82fdf83f31de7b8f84767a092fddfb21abb71d81ea3aeec9acdcf43902d",
+      "type": "basic",
+      "votes_count": 147
+    },
+    {
+      "file": "basic__0xe1bc8912b8.json",
+      "proposal_id": "0xe1bc8912b80c24a324b71b718affbb2efc4299ac5d28b9b325ec375bac4b4196",
+      "type": "basic",
+      "votes_count": 134
+    },
+    {
+      "file": "basic__0x0ef59a46bf.json",
+      "proposal_id": "0x0ef59a46bfe8f6c780d8d9571c38d2bba23d2350139f95396b05f7e2cccac4dd",
+      "type": "basic",
+      "votes_count": 135
+    },
+    {
+      "file": "basic__0x9dca81fc1c.json",
+      "proposal_id": "0x9dca81fc1c0fda1c8061912dd2d9fc616b10608d37ce7bbb7831f52103bfe334",
+      "type": "basic",
+      "votes_count": 135
+    },
+    {
+      "file": "ranked-choice__0x7f6c978251.json",
+      "proposal_id": "0x7f6c978251e0ae752c619cc459331e5b3cc081aed13b133159b43fb6194b3304",
+      "type": "ranked-choice",
+      "votes_count": 150
+    },
+    {
+      "file": "basic__0x1d75c5247c.json",
+      "proposal_id": "0x1d75c5247cf457d26fbf7f26622c21de912565256fc3273b92a40aa14dd1af3d",
+      "type": "basic",
+      "votes_count": 142
+    },
+    {
+      "file": "basic__0x2c1cf6c335.json",
+      "proposal_id": "0x2c1cf6c335ee8f07cc955133b6e0c5f7e6bc3fd0676c4d06d32f678c06ab3a0e",
+      "type": "basic",
+      "votes_count": 84
+    },
+    {
+      "file": "weighted__0x19712eaf0f.json",
+      "proposal_id": "0x19712eaf0f9f46fb03fd37bce4bba99e273643648cc4ca9ecd03aff27e9f4419",
+      "type": "weighted",
+      "votes_count": 74
+    },
+    {
+      "file": "basic__0x0e3d55efdb.json",
+      "proposal_id": "0x0e3d55efdb9a1780a5a314cd24c61f7167b9ae10ad2bbf85c8dcc7acbe0fb692",
+      "type": "basic",
+      "votes_count": 79
+    },
+    {
+      "file": "basic__0x336703585e.json",
+      "proposal_id": "0x336703585e799cfca97598b9c5edea5c930a77516e88b351c82a6735d28dd913",
+      "type": "basic",
+      "votes_count": 86
+    },
+    {
+      "file": "basic__0xa7ba503f5f.json",
+      "proposal_id": "0xa7ba503f5f6916cba3803222aaf006b8dc35854e19fbac2f88f6eed06d0748ee",
+      "type": "basic",
+      "votes_count": 85
+    },
+    {
+      "file": "basic__0x28bd6cfa9e.json",
+      "proposal_id": "0x28bd6cfa9e8b6bb51f18ac8bae200fda31afabcd658ce4798631b9447379de9e",
+      "type": "basic",
+      "votes_count": 82
+    },
+    {
+      "file": "weighted__0xe97b777114.json",
+      "proposal_id": "0xe97b77711428fccba2740871edd4c1ed1e26721ff3a15b08370813c4cf5c877d",
+      "type": "weighted",
+      "votes_count": 71
+    },
+    {
+      "file": "basic__0x836e0fcb86.json",
+      "proposal_id": "0x836e0fcb86b41ff45b075910eeeae53c14af80d3b2a91f89e13904407f871d8e",
+      "type": "basic",
+      "votes_count": 70
+    },
+    {
+      "file": "basic__0x9d51f88c28.json",
+      "proposal_id": "0x9d51f88c2820462691599abfb573417993c09d2cd5901fde7a8e3d68249ca7bc",
+      "type": "basic",
+      "votes_count": 73
+    },
+    {
+      "file": "basic__0x4b85eee832.json",
+      "proposal_id": "0x4b85eee832dcc7d7ae1ca8b1945ba3365810a8fe943c2fd72defe567a48c7f5c",
+      "type": "basic",
+      "votes_count": 73
+    },
+    {
+      "file": "basic__0x8535e1f4cc.json",
+      "proposal_id": "0x8535e1f4ccb58083675bba273df31488f29389b0fe7e96b760b2b82e604f3974",
+      "type": "basic",
+      "votes_count": 73
+    },
+    {
+      "file": "weighted__0xa1f6431f6b.json",
+      "proposal_id": "0xa1f6431f6b42cf9b894289355d9f0c693e40ba266b2ea1ab0df8d3ed9373958d",
+      "type": "weighted",
+      "votes_count": 36
+    },
+    {
+      "file": "basic__0x0f82693c42.json",
+      "proposal_id": "0x0f82693c42d491f8a74fe0584a1d503e30ab8c27a3800bc0c257d0f35340bcc5",
+      "type": "basic",
+      "votes_count": 57
+    },
+    {
+      "file": "basic__0x13c4cec1a2.json",
+      "proposal_id": "0x13c4cec1a2631fc08424945e859144ee717b27fa4afd1ddf030929d817aa3af9",
+      "type": "basic",
+      "votes_count": 48
+    }
+  ]
+}
