@@ -5,7 +5,7 @@ import { privateKeyToAccount } from "viem/accounts";
 import { canonicalJson } from "../src/canonicalJson";
 import { buildDomain, computeProposalId, GOV_TYPES, hashGovMessage } from "../src/eip712";
 import { computeScores, type PowerRow } from "../src/govTally";
-import { verify, type AuditBundleV1 } from "../src/verify";
+import { verify, OWN_POWER_WARNING_TAG, type AuditBundleV1 } from "../src/verify";
 import { GOV_VERIFY_VERSION, SNAPSHOT_JS_COMMIT } from "../src/version";
 
 const author = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
@@ -118,8 +118,8 @@ test("verify: validates signatures and tallies only the latest ballot per node",
   assert.equal(result.tally?.recomputedVoteCount, 1);
 });
 
-test("verify: a zero-power node's ballot warns instead of failing", async () => {
-  // power_snapshot is sparse — the publisher omits nodes with no voting power at the
+test("verify: a node with no own power warns instead of failing, and reports delegated weight", async () => {
+  // power_snapshot is sparse — the publisher omits nodes with no OWN voting power at the
   // snapshot block. Such a node can still hold a signalling address and cast a ballot.
   const bundle = await makeBundle();
   const zeroPowerNode = "0x" + "f".repeat(40);
@@ -147,15 +147,84 @@ test("verify: a zero-power node's ballot warns instead of failing", async () => 
     received_at: new Date(1_780_000_300 * 1000).toISOString(),
   });
   bundle.signer_snapshot.push({ node: zeroPowerNode, signer: zeroPowerVoter.address.toLowerCase(), snapshot_block: 123 });
-  // The ballot counts as participation but carries no weight.
+  // This node has no delegators either, so the ballot is participation without weight.
   bundle.scores!.vote_count += 1;
 
   const result = await verify(bundle);
   assert.equal(result.ok, true, result.errors.join("\n"));
-  assert.ok(result.warnings.some((warning) => warning.includes("absent from the power snapshot")));
+  assert.ok(result.warnings.some((warning) => warning.includes(OWN_POWER_WARNING_TAG)));
+  assert.ok(result.warnings.some((warning) => warning.includes("carries no delegated power")));
+  // Exposed structurally so a caller that ran --rpc can tell the warning was answered.
+  assert.deepEqual(result.votersWithoutOwnPower, [zeroPowerNode]);
   assert.deepEqual(result.tally?.recomputedScores, [0, 30, 0]);
   assert.equal(result.tally?.recomputedVoteCount, 2);
   assert.equal(result.tally?.scoresMatch, true);
+});
+
+test("verify: a pure delegate has no own power yet carries its delegators' weight", async () => {
+  // The common real case, and the one the warning must not misdescribe: a node with nothing
+  // staked on itself is absent from power_snapshot, but under v8 a node with delegators is
+  // scored on Σ own(delegators) — so its ballot can carry the bulk of a vote.
+  const bundle = await makeBundle();
+  const delegateNode = "0x" + "f".repeat(40);
+  const backerNode = "0x" + "9".repeat(40);
+  bundle.power_snapshot.push({
+    node: backerNode,
+    delegate: delegateNode,
+    power_wei: (40n * 10n ** 18n).toString(),
+    snapshot_block: 123,
+  });
+
+  const message = {
+    network: "hoodi",
+    deploymentId: "rocketdash-gov-v1",
+    proposalId: bundle.proposal_id,
+    choice: canonicalJson(1),
+    reason: "",
+    app: "rocketdash",
+    timestamp: 1_780_000_300,
+  };
+  const signature = await zeroPowerVoter.signTypedData({
+    domain: buildDomain("hoodi"),
+    types: { Vote: GOV_TYPES.Vote },
+    primaryType: "Vote",
+    message: message as any,
+  });
+  bundle.votes.push({
+    node: delegateNode,
+    signer: zeroPowerVoter.address.toLowerCase(),
+    envelope: { domain: buildDomain("hoodi"), message },
+    signature,
+    envelope_hash: hashGovMessage("Vote", "hoodi", message),
+    received_at: new Date(1_780_000_300 * 1000).toISOString(),
+  });
+  bundle.signer_snapshot.push({ node: delegateNode, signer: zeroPowerVoter.address.toLowerCase(), snapshot_block: 123 });
+
+  const powerRows: PowerRow[] = bundle.power_snapshot.map((row) => ({
+    node: row.node,
+    delegate: row.delegate,
+    power: BigInt(row.power_wei),
+  }));
+  const tally = computeScores("basic", ["For", "Against", "Abstain"], powerRows, [
+    { node: voterNode, choice: 2 },
+    { node: delegateNode, choice: 1 },
+  ]);
+  bundle.scores = {
+    scores: tally.scores,
+    scores_total: tally.scoresTotal,
+    vote_count: tally.voteCount,
+    overrides: tally.overrides,
+  };
+
+  const result = await verify(bundle);
+  assert.equal(result.ok, true, result.errors.join("\n"));
+  assert.deepEqual(result.votersWithoutOwnPower, [delegateNode]);
+  // 40 delegated to it, versus the 30 the self-delegated voter carries.
+  assert.deepEqual(result.tally?.recomputedScores, [40, 30, 0]);
+  const warning = result.warnings.find((row) => row.includes(OWN_POWER_WARNING_TAG));
+  assert.ok(warning, "expected a warning for the delegate");
+  // The warning must state the weight carried, not imply the ballot was ignored.
+  assert.match(warning, /carries 40 of delegated power/);
 });
 
 test("verify: rejects a tampered proposal ID", async () => {

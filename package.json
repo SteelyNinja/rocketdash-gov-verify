@@ -1,6 +1,6 @@
 {
   "name": "rocketdash-gov-verify",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Self-contained, publicly verifiable tally engine for RocketDash governance — vendored snapshot.js scoring classes + override algorithm + EIP-712 verification, provable against 64 historical Rocket Pool Snapshot proposals.",
   "private": false,
   "license": "MIT",

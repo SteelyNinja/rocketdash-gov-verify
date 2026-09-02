@@ -81,8 +81,26 @@ export interface VerificationResult {
     voteCountMatches: boolean;
     overridesMatch: boolean;
   };
+  /**
+   * Nodes that cast a ballot while absent from `power_snapshot` — they had no voting power
+   * OF THEIR OWN at the snapshot block. This does NOT mean the ballot is weightless: under
+   * the v8 strategy a node with delegators is scored on Σ own(delegators) and its own power
+   * is ignored, so a pure delegate legitimately has zero own power and can still carry the
+   * bulk of a vote. Offline the omission cannot be proved; `verifyOnchain` settles it.
+   * Exposed so a caller that ran the on-chain check can tell the warnings are answered.
+   */
+  votersWithoutOwnPower: string[];
   errors: string[];
   warnings: string[];
+}
+
+/** Marker shared with the CLI so it can drop these warnings once they are proved on-chain. */
+export const OWN_POWER_WARNING_TAG = "no voting power of its own";
+
+/** wei string -> a short human figure, matching the ÷1e18 the scoring boundary applies. */
+function formatPower(wei: string): string {
+  const value = Number(BigInt(wei)) / 1e18;
+  return value.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
 
 const HEX_32 = /^0x[0-9a-fA-F]{64}$/;
@@ -134,6 +152,7 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
   const result: VerificationResult = {
     ok: false,
     verifierVersion: GOV_VERIFY_VERSION,
+    votersWithoutOwnPower: [],
     signatures: { votes: [] },
     errors: [],
     warnings: [],
@@ -262,6 +281,7 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
   const voteInput = Array.isArray(root.votes) ? root.votes : [];
   if (!Array.isArray(root.votes)) recordError(result, "votes must be an array");
   const latestVotes = new Map<string, VoteRow>();
+  const ownPowerless: Array<{ index: number; node: string }> = [];
   for (let i = 0; i < voteInput.length; i += 1) {
     const row = asObject(voteInput[i], `votes[${i}]`, result);
     if (!row) continue;
@@ -285,7 +305,9 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
       // log and contributes nothing to the tally. Offline that is indistinguishable from a node
       // being dropped to suppress its power, so it is a warning here and is proved on-chain by
       // the optional --rpc check (verifyOnchain asserts getVotingPower === 0 for these nodes).
-      result.warnings.push(`votes[${i}] node ${node} is absent from the power snapshot and is tallied as zero voting power; re-run with --rpc to prove that on-chain`);
+      if (!result.votersWithoutOwnPower.includes(node)) result.votersWithoutOwnPower.push(node);
+      // Warned after the tally, so the message can state the delegated power actually carried.
+      ownPowerless.push({ index: i, node });
     }
     try {
       const digest = hashGovMessage("Vote", network, message).toLowerCase();
@@ -309,6 +331,7 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
     }
   }
 
+  let effectiveWei: Record<string, string> | undefined;
   const scores = root.scores === null ? null : asObject(root.scores, "scores", result);
   if (scores && proposalMessage) {
     try {
@@ -331,11 +354,26 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
       if (!scoresTotalMatches) recordError(result, "recomputed scores_total does not match published scores_total");
       if (!voteCountMatches) recordError(result, "recomputed vote_count does not match published vote_count");
       if (!overridesMatch) recordError(result, "recomputed overrides do not match published overrides");
+      effectiveWei = recomputed.effectiveWei;
     } catch (error) {
       recordError(result, `tally recomputation failed: ${error instanceof Error ? error.message : String(error)}`);
     }
   } else if (root.scores === null) {
     recordError(result, "bundle has no published scores to verify");
+  }
+
+  // A node absent from power_snapshot had no own power at the snapshot block, but under the
+  // v8 strategy a delegate is scored on its delegators' power and its own is ignored — such a
+  // ballot can carry most of a vote. Report the weight so the warning cannot be read as
+  // "this ballot did not count".
+  for (const { index, node } of ownPowerless) {
+    const carried = effectiveWei?.[node];
+    const detail = carried === undefined
+      ? "its delegated weight could not be recomputed"
+      : carried === "0"
+        ? "and its ballot carries no delegated power either"
+        : `but its ballot carries ${formatPower(carried)} of delegated power`;
+    result.warnings.push(`votes[${index}] node ${node} has ${OWN_POWER_WARNING_TAG} at the snapshot block (absent from power_snapshot) ${detail}`);
   }
 
   if (root.verifier === undefined) result.warnings.push("bundle has no verifier version metadata (legacy schema-v1 bundle)");

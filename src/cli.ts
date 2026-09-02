@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-import { verify } from "./verify";
+import { verify, OWN_POWER_WARNING_TAG } from "./verify";
 import { verifyOnchain } from "./onchain";
 
 function usage(): string {
@@ -70,10 +70,24 @@ async function main(): Promise<void> {
     process.stdout.write(`Vote signatures: ${mark(offline.signatures.votes.every((row) => row.valid))} (${offline.signatures.votes.length})\n`);
     process.stdout.write(`Tally: ${mark(Boolean(offline.tally?.scoresMatch && offline.tally?.scoresTotalMatches && offline.tally?.voteCountMatches && offline.tally?.overridesMatch))}\n`);
     if (onchain) {
-      const zeroPower = onchain.checkedZeroPowerVoters > 0 ? `, ${onchain.checkedZeroPowerVoters} zero-power voters` : "";
-      process.stdout.write(`On-chain snapshot: ${mark(onchain.ok)} (${onchain.checkedPowerRows} power, ${onchain.checkedSignerRows} signer rows${zeroPower})\n`);
+      const noOwn = onchain.checkedVotersWithoutOwnPower > 0 ? `, ${onchain.checkedVotersWithoutOwnPower} voters without own power` : "";
+      process.stdout.write(`On-chain snapshot: ${mark(onchain.ok)} (${onchain.checkedPowerRows} power, ${onchain.checkedSignerRows} signer rows${noOwn})\n`);
     }
-    for (const warning of offline.warnings) process.stdout.write(`Warning: ${warning}\n`);
+    // These warnings exist only because offline verification cannot prove the omission. When
+    // --rpc did prove it, printing them (and telling the user to re-run with the flag they
+    // just used) is noise that contradicts the On-chain line above.
+    const ownPowerProved = Boolean(
+      onchain?.ok && offline.votersWithoutOwnPower.length > 0
+      && onchain.checkedVotersWithoutOwnPower === offline.votersWithoutOwnPower.length,
+    );
+    const warnings = ownPowerProved
+      ? offline.warnings.filter((warning) => !warning.includes(OWN_POWER_WARNING_TAG))
+      : offline.warnings;
+    for (const warning of warnings) process.stdout.write(`Warning: ${warning}\n`);
+    if (!onchain && offline.votersWithoutOwnPower.length > 0) {
+      const n = offline.votersWithoutOwnPower.length;
+      process.stdout.write(`Re-run with --rpc <url> to prove on-chain that ${n === 1 ? "this node has" : `these ${n} nodes have`} no voting power of their own.\n`);
+    }
     for (const error of offline.errors) process.stdout.write(`Error: ${error}\n`);
     for (const error of onchain?.errors ?? []) process.stdout.write(`On-chain error: ${error}\n`);
   }

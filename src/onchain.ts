@@ -36,7 +36,7 @@ export interface OnchainVerificationResult {
   blockNumber: number;
   checkedPowerRows: number;
   checkedSignerRows: number;
-  checkedZeroPowerVoters: number;
+  checkedVotersWithoutOwnPower: number;
   errors: string[];
 }
 
@@ -66,7 +66,7 @@ export async function verifyOnchain(bundle: AuditBundleV1, rpcUrl: string): Prom
     blockNumber,
     checkedPowerRows: 0,
     checkedSignerRows: 0,
-    checkedZeroPowerVoters: 0,
+    checkedVotersWithoutOwnPower: 0,
     errors,
   };
   if (!rpcUrl) {
@@ -126,14 +126,15 @@ export async function verifyOnchain(bundle: AuditBundleV1, rpcUrl: string): Prom
     }
   });
 
-  // power_snapshot omits zero-power nodes, so a node can vote without appearing in it. The
-  // offline verifier can only warn about that; here we prove the omission is honest by
-  // requiring the chain to agree that the node had no voting power at the snapshot block.
+  // power_snapshot omits nodes with no OWN voting power, so a node can vote without appearing
+  // in it — routinely a pure delegate, whose ballot is scored on its delegators' power and may
+  // still carry most of the vote. The offline verifier can only warn; here we prove the
+  // omission is honest by requiring the chain to agree the node's own power was zero.
   const powerNodes = new Set(bundle.power_snapshot.map((row) => row.node.toLowerCase()));
-  const zeroPowerVoters = [...new Set(
+  const votersWithoutOwnPower = [...new Set(
     (bundle.votes ?? []).map((row) => String(row.node).toLowerCase()).filter((node) => !powerNodes.has(node)),
   )];
-  await inBatches(zeroPowerVoters, 12, async (node) => {
+  await inBatches(votersWithoutOwnPower, 12, async (node) => {
     if (!isAddress(node)) {
       errors.push(`voting node ${node} is not a valid address`);
       return;
@@ -145,12 +146,12 @@ export async function verifyOnchain(bundle: AuditBundleV1, rpcUrl: string): Prom
         functionName: "getVotingPower",
         args: [node as Address, blockNumber],
       }) as bigint;
-      result.checkedZeroPowerVoters += 1;
+      result.checkedVotersWithoutOwnPower += 1;
       if (power !== 0n) {
-        errors.push(`node ${node} is absent from the power snapshot but has ${power} wei of voting power on-chain`);
+        errors.push(`node ${node} is absent from the power snapshot but has ${power} wei of own voting power on-chain`);
       }
     } catch (error) {
-      errors.push(`failed zero-power check for ${node}: ${briefError(error)}`);
+      errors.push(`failed own-power check for ${node}: ${briefError(error)}`);
     }
   });
 
