@@ -57,26 +57,21 @@ included in the recomputed tally, matching RocketDash's re-vote semantics.
 
 ### Voters absent from the power snapshot
 
-`power_snapshot` is sparse: it carries only the nodes that had non-zero voting power **of
-their own** at the snapshot block. A node with nothing staked on itself is therefore
-absent from it, yet can still hold a signalling address and cast a valid ballot.
+`power_snapshot` carries only the nodes that had non-zero voting power of their own at the
+snapshot block. A node with nothing staked on itself is absent from it, but can still hold
+a signalling address and cast a valid ballot.
 
-**Such a ballot is not weightless.** Under the `rocketpool-node-operator-delegate-v8`
-strategy a node with delegators is scored on the sum of its delegators' power and its own
-power is ignored entirely. A pure delegate — nothing staked on the node itself, but power
-delegated to it — legitimately has zero own power while carrying a large share of the vote.
-This is the common case, not an edge case: on a recent mainnet proposal, 9 of 16 ballots
-came from nodes absent from `power_snapshot` and together carried 76% of the total weight.
+Those ballots are not weightless. The v8 strategy scores a node with delegators on the sum
+of its delegators' power and ignores the node's own power, so a pure delegate can have zero
+own power and still carry a large share of a vote. Omitting it is lossless for the tally:
+its own power is zero, and its delegators' rows are in the snapshot.
 
-Omitting these nodes is lossless for the tally: their own power is zero, and their
-delegators' rows are present in the snapshot, so the recomputed scores are unaffected.
-
-Offline, such a voter is reported as a warning rather than a failure, because an honest
-omission is indistinguishable from a node being dropped to suppress its power. Each warning
-states the delegated weight the ballot carries. Run with `--rpc` to settle it: the on-chain
-check requires `getVotingPower(node, snapshotBlock)` — which returns *own* power, delegation
-being applied by the strategy rather than the contract — to be exactly zero for each of
-those nodes, and fails the audit otherwise. Once proved, the warnings are not printed.
+Offline this is a warning rather than a failure, because an honest omission is
+indistinguishable from a node dropped to suppress its power. Each warning states the
+delegated weight the ballot carries. Running with `--rpc` settles it: `getVotingPower`
+returns own power, since delegation is applied by the strategy and not the contract, and
+the audit fails unless that value is zero for every such node. Once proved, the warnings
+are not printed.
 
 ## Optional on-chain snapshot check
 
@@ -93,7 +88,7 @@ This additionally checks:
 - every node's `getVotingPower(node, snapshotBlock)` result;
 - every node's `getDelegate(node, snapshotBlock)` result;
 - every `nodeToSigner(node)` value at the snapshot block;
-- that every voting node absent from `power_snapshot` really had zero power of its own.
+- that every voting node absent from `power_snapshot` had zero power of its own.
 
 Power and delegation are checkpointed contract reads. Historical signer verification
 uses contract state at the snapshot block and therefore requires an archive-capable RPC.
@@ -118,7 +113,7 @@ version bump; incompatible changes require a new schema version.
 | `proposal.snapshot_block` / `_hash` | Frozen execution block and canonical hash. |
 | `proposal.rocket_network_voting_address` | Voting-power/delegation contract used for optional RPC checks. |
 | `proposal.signer_registry_address` | Signalling-address registry used for optional historical RPC checks. |
-| `power_snapshot[]` | `{node, power_wei, delegate, snapshot_block}` rows used by the tally. Sparse: nodes with zero power *of their own* are omitted, including pure delegates. |
+| `power_snapshot[]` | `{node, power_wei, delegate, snapshot_block}` rows used by the tally. Sparse: nodes with zero power of their own, including pure delegates, are omitted. |
 | `signer_snapshot[]` | Complete non-zero `{node, signer, snapshot_block}` signalling map. |
 | `votes[]` | Append-only `{node, signer, envelope, signature, envelope_hash, received_at}` ballot history. |
 | `scores` | Published choice scores, participation total, current vote count, and override records. |
