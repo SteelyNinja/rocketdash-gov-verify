@@ -10,6 +10,7 @@ import { GOV_VERIFY_VERSION, SNAPSHOT_JS_COMMIT } from "../src/version";
 
 const author = privateKeyToAccount("0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d");
 const voter = privateKeyToAccount("0x8b3a350cf5c34c9194ca3a545d5d4f506b8a334b6f7f6c5b6a63f2f63fbd1f67");
+const zeroPowerVoter = privateKeyToAccount("0x4bbbf85ce3377467afe5d46f804f221813b2bb87f24d81f60f1fcdbf7cbf4356");
 const delegatorNode = "0x" + "a".repeat(40);
 const voterNode = "0x" + "b".repeat(40);
 const votingContract = "0x" + "c".repeat(40);
@@ -115,6 +116,46 @@ test("verify: validates signatures and tallies only the latest ballot per node",
   assert.ok(result.signatures.votes.every((row) => row.valid));
   assert.deepEqual(result.tally?.recomputedScores, [0, 30, 0]);
   assert.equal(result.tally?.recomputedVoteCount, 1);
+});
+
+test("verify: a zero-power node's ballot warns instead of failing", async () => {
+  // power_snapshot is sparse — the publisher omits nodes with no voting power at the
+  // snapshot block. Such a node can still hold a signalling address and cast a ballot.
+  const bundle = await makeBundle();
+  const zeroPowerNode = "0x" + "f".repeat(40);
+  const message = {
+    network: "hoodi",
+    deploymentId: "rocketdash-gov-v1",
+    proposalId: bundle.proposal_id,
+    choice: canonicalJson(1),
+    reason: "",
+    app: "rocketdash",
+    timestamp: 1_780_000_300,
+  };
+  const signature = await zeroPowerVoter.signTypedData({
+    domain: buildDomain("hoodi"),
+    types: { Vote: GOV_TYPES.Vote },
+    primaryType: "Vote",
+    message: message as any,
+  });
+  bundle.votes.push({
+    node: zeroPowerNode,
+    signer: zeroPowerVoter.address.toLowerCase(),
+    envelope: { domain: buildDomain("hoodi"), message },
+    signature,
+    envelope_hash: hashGovMessage("Vote", "hoodi", message),
+    received_at: new Date(1_780_000_300 * 1000).toISOString(),
+  });
+  bundle.signer_snapshot.push({ node: zeroPowerNode, signer: zeroPowerVoter.address.toLowerCase(), snapshot_block: 123 });
+  // The ballot counts as participation but carries no weight.
+  bundle.scores!.vote_count += 1;
+
+  const result = await verify(bundle);
+  assert.equal(result.ok, true, result.errors.join("\n"));
+  assert.ok(result.warnings.some((warning) => warning.includes("absent from the power snapshot")));
+  assert.deepEqual(result.tally?.recomputedScores, [0, 30, 0]);
+  assert.equal(result.tally?.recomputedVoteCount, 2);
+  assert.equal(result.tally?.scoresMatch, true);
 });
 
 test("verify: rejects a tampered proposal ID", async () => {

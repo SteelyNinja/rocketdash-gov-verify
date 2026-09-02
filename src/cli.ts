@@ -69,7 +69,10 @@ async function main(): Promise<void> {
     process.stdout.write(`Proposal signature: ${mark(offline.signatures.proposal?.valid === true)}\n`);
     process.stdout.write(`Vote signatures: ${mark(offline.signatures.votes.every((row) => row.valid))} (${offline.signatures.votes.length})\n`);
     process.stdout.write(`Tally: ${mark(Boolean(offline.tally?.scoresMatch && offline.tally?.scoresTotalMatches && offline.tally?.voteCountMatches && offline.tally?.overridesMatch))}\n`);
-    if (onchain) process.stdout.write(`On-chain snapshot: ${mark(onchain.ok)} (${onchain.checkedPowerRows} power, ${onchain.checkedSignerRows} signer rows)\n`);
+    if (onchain) {
+      const zeroPower = onchain.checkedZeroPowerVoters > 0 ? `, ${onchain.checkedZeroPowerVoters} zero-power voters` : "";
+      process.stdout.write(`On-chain snapshot: ${mark(onchain.ok)} (${onchain.checkedPowerRows} power, ${onchain.checkedSignerRows} signer rows${zeroPower})\n`);
+    }
     for (const warning of offline.warnings) process.stdout.write(`Warning: ${warning}\n`);
     for (const error of offline.errors) process.stdout.write(`Error: ${error}\n`);
     for (const error of onchain?.errors ?? []) process.stdout.write(`On-chain error: ${error}\n`);

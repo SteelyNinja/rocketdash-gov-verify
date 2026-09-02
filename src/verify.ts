@@ -278,7 +278,15 @@ export async function verify(bundleValue: unknown): Promise<VerificationResult> 
     }
     const frozenSigner = signerByNode.get(node);
     if (frozenSigner !== signer) recordError(result, `votes[${i}] signer does not match frozen signer for ${node}`);
-    if (!powerNodes.has(node)) recordError(result, `votes[${i}] node is absent from power snapshot`);
+    if (!powerNodes.has(node)) {
+      // power_snapshot is sparse by construction: the publisher stores only nodes that had
+      // non-zero voting power at the snapshot block. A registered node with zero power can
+      // still hold a signalling address and sign a ballot; the ballot stays in the append-only
+      // log and contributes nothing to the tally. Offline that is indistinguishable from a node
+      // being dropped to suppress its power, so it is a warning here and is proved on-chain by
+      // the optional --rpc check (verifyOnchain asserts getVotingPower === 0 for these nodes).
+      result.warnings.push(`votes[${i}] node ${node} is absent from the power snapshot and is tallied as zero voting power; re-run with --rpc to prove that on-chain`);
+    }
     try {
       const digest = hashGovMessage("Vote", network, message).toLowerCase();
       signatureResult.digest = digest;

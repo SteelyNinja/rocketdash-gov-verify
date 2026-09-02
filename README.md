@@ -55,6 +55,19 @@ The audit bundle contains the complete append-only ballot log. Every historical 
 is signature-checked. When a node voted more than once, only its last logged ballot is
 included in the recomputed tally, matching RocketDash's re-vote semantics.
 
+### Zero-power voters
+
+`power_snapshot` is sparse: it carries only the nodes that had non-zero voting power at
+the snapshot block. A registered node with no voting power can still hold a signalling
+address and cast a valid ballot — the ballot is kept in the append-only log, counts toward
+`vote_count`, and adds nothing to any choice's score.
+
+Offline, a voting node missing from `power_snapshot` is reported as a warning rather than
+a failure, because an honest omission is indistinguishable from a node being dropped to
+suppress its power. Run with `--rpc` to settle it: the on-chain check requires
+`getVotingPower(node, snapshotBlock)` to be exactly zero for each of those nodes and fails
+the audit otherwise.
+
 ## Optional on-chain snapshot check
 
 Offline verification proves that the signed ballots and published snapshot produce the
@@ -69,7 +82,8 @@ This additionally checks:
 - the snapshot block hash;
 - every node's `getVotingPower(node, snapshotBlock)` result;
 - every node's `getDelegate(node, snapshotBlock)` result;
-- every `nodeToSigner(node)` value at the snapshot block.
+- every `nodeToSigner(node)` value at the snapshot block;
+- that every voting node absent from `power_snapshot` really had zero voting power.
 
 Power and delegation are checkpointed contract reads. Historical signer verification
 uses contract state at the snapshot block and therefore requires an archive-capable RPC.
@@ -94,7 +108,7 @@ version bump; incompatible changes require a new schema version.
 | `proposal.snapshot_block` / `_hash` | Frozen execution block and canonical hash. |
 | `proposal.rocket_network_voting_address` | Voting-power/delegation contract used for optional RPC checks. |
 | `proposal.signer_registry_address` | Signalling-address registry used for optional historical RPC checks. |
-| `power_snapshot[]` | Complete `{node, power_wei, delegate, snapshot_block}` rows used by the tally. |
+| `power_snapshot[]` | `{node, power_wei, delegate, snapshot_block}` rows used by the tally. Sparse: nodes with zero voting power at the snapshot block are omitted. |
 | `signer_snapshot[]` | Complete non-zero `{node, signer, snapshot_block}` signalling map. |
 | `votes[]` | Append-only `{node, signer, envelope, signature, envelope_hash, received_at}` ballot history. |
 | `scores` | Published choice scores, participation total, current vote count, and override records. |
